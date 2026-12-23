@@ -1,9 +1,12 @@
+# Same fields as data/experience.yaml; `logo` sets the mark to the left.
 items:
   - title: "M.S. Dept. of Computer System and Software"
     org: "Chungnam National University"
     period: "2024 – 2026"
     description: "Advisor: Hyungshin Kim"
+    logo: "/img/logos/cnu.svg"
 
   - title: "B.S. Dept. of Computer Software and Engineering"
     org: "Chungnam National University"
     period: "2017 – 2024"
+    logo: "/img/logos/cnu.svg"

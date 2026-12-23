@@ -1,25 +1,45 @@
+# Publications, newest first.
+#
+#   title   The paper's title. data/scholar.yaml keys citation counts by it.
+#   url     The paper's page. Leave it out until the paper is online; the title
+#           then shows unlinked.
+#   venues  One line each, in italics:
+#             name   e.g. "WACV 2026"
+#             id     a key in data/venues.yaml; adds that venue's rating in gray
+#             award  e.g. "Oral Presentation", shown in red after the name
+#   role    Your authorship, e.g. "1st author".
 items:
+  - title: "IPTQ++: Integer-only Vision Encoders for On-Device Vision-Language Models"
+    venues:
+      - name: "Machine Vision and Applications"
+        id: mva
+    role: "1st author"
+
   - title: "IPTQ-ViT: Post-Training Quantization of Non-linear Functions for Integer-only Vision Transformers"
     url: "https://openaccess.thecvf.com/content/WACV2026/papers/Kim_IPTQ-ViT_Post-Training_Quantization_of_Non-linear_Functions_for_Integer-only_Vision_Transformers_WACV_2026_paper.pdf"
-    notes:
-      - text: "WACV 2026 Oral"
-        emoji: "⭐"
-      - text: "1st author"
+    venues:
+      - name: "WACV 2026"
+        id: wacv
+        award: "Oral Presentation"
+    role: "1st author"
+
   - title: "Mixed Non-linear Quantization for Vision Transformers"
     url: "https://link.springer.com/chapter/10.1007/978-3-031-91979-4_10"
-    notes:
-      - text: "ECCV 2024 Workshop"
-      - text: "MLSys 2025 Young Professionals Symposium (non-archival)"
-      - text: "Co-1st author"
+    venues:
+      - name: "ECCV 2024 Workshop"
+      - name: "MLSys 2025 Young Professionals Symposium (non-archival)"
+    role: "Co-1st author"
+
   - title: "Lightweight Disaster Semantic Segmentation for UAV On-Device Intelligence"
     url: "https://ieeexplore.ieee.org/abstract/document/10642893"
-    notes:
-      - text: "IGARSS 2024, IEEE International Geoscience and Remote Sensing Symposium"
-      - text: "2nd author"
+    venues:
+      - name: "IGARSS 2024, IEEE International Geoscience and Remote Sensing Symposium"
+        id: igarss
+    role: "2nd author"
+
   - title: "Power Efficient Long Range Drone Networking System for UAV Detection"
     url: "https://ieeexplore.ieee.org/abstract/document/10392942"
-    notes:
-      - text: "Best Paper Award"
-        emoji: "🏆"
-      - text: "ICTC 2023"
-      - text: "1st author"
+    venues:
+      - name: "ICTC 2023"
+        award: "Best Paper Award"
+    role: "1st author"

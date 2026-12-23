@@ -1,11 +1,33 @@
 {{ define "main" }}
 {{ $p := .Site.Data.profile }}
 
-<section class="section" id="about">
-  <h2>About Me</h2>
-  {{ with $p.intro }}<div class="lede">{{ . | markdownify }}</div>{{ end }}
-  {{ with $.Site.Params.resume }}
-    <div class="cta"><a class="btn" href="{{ . | relURL }}">{{ partial "icon.html" "doc" }}See My CV</a></div>
+{{/* Header: name, email, bio and links, with the photo beside them. */}}
+<section class="intro" id="about">
+  <div class="intro-text">
+    <h1 class="name">{{ $p.name }}</h1>
+    {{ with $p.email }}
+      <p class="email"><strong>email:</strong> <a href="mailto:{{ . }}"><em>{{ . }}</em></a></p>
+    {{ end }}
+    {{ with $p.intro }}<div class="bio">{{ . | markdownify }}</div>{{ end }}
+
+    {{ $links := slice }}
+    {{ with $.Site.Params.resume }}{{ $links = $links | append (dict "label" "CV" "url" (relURL .)) }}{{ end }}
+    {{ range $p.links }}{{ $links = $links | append . }}{{ end }}
+    {{ with $links }}
+      <p class="links">
+        {{- range $i, $l := . }}
+          {{- if $i }}<span class="sep" aria-hidden="true">/</span>{{ end -}}
+          <a href="{{ $l.url }}" rel="me noopener" target="_blank">{{ $l.label }}</a>
+        {{- end -}}
+      </p>
+    {{ end }}
+  </div>
+
+  {{ with $p.avatar | default $.Site.Params.avatar }}
+    {{/* The file's own size reserves the photo's space before it loads. */}}
+    {{ $file := path.Join "static" . }}
+    <img class="photo" src="{{ relURL . }}" alt="Portrait of {{ $p.name }}"
+      {{- if fileExists $file }}{{ with images.Config $file }} width="{{ .Width }}" height="{{ .Height }}"{{ end }}{{ end }}>
   {{ end }}
 </section>
 
@@ -14,10 +36,7 @@
   <h2>News</h2>
   <ul class="news">
     {{ range . }}
-      <li>
-        <span class="news-date">{{ .date }}</span>
-        <span class="news-text">{{ .text }}</span>
-      </li>
+      <li>{{ .date }}: {{ .text }}{{ with .venue }} {{ partial "venue-ranks.html" . }}{{ end }}</li>
     {{ end }}
   </ul>
 </section>
@@ -26,34 +45,37 @@
 {{ with .Site.Data.research.items }}
 <section class="section" id="publications">
   <h2>Publications</h2>
-  <ul class="pub-list">
+  {{ with $.Site.Data.scholar }}{{ if .citations }}
+    <p class="section-note">{{ .citations }} citations on <a href="{{ .profile }}" rel="noopener" target="_blank">Google Scholar</a></p>
+  {{ end }}{{ end }}
+  <ul class="pubs">
     {{ range . }}
-      {{ $notes := .notes }}
-      {{ if and (not $notes) .note }}{{ $notes = slice (dict "text" .note) }}{{ end }}
       {{/* Citation counts come from data/scholar.yaml, keyed by this title. */}}
       {{ $title := .title }}
       {{ $cites := 0 }}
       {{ with $.Site.Data.scholar }}{{ with .papers }}
         {{ $cites = int (index . $title | default 0) }}
       {{ end }}{{ end }}
-      <li>
-        <a class="pub" href="{{ .url }}" rel="noopener" target="_blank">
-          <span class="pub-title">{{ .title }}{{ partial "icon.html" "link" }}</span>
-          {{ if or $notes $cites }}
-            <span class="badges">
-              {{ range $i, $n := $notes }}
-                {{/* An emoji marks an award; the leading note is the venue. */}}
-                {{ $cls := cond (eq $i 0) "badge badge-accent" "badge" }}
-                {{ if $n.emoji }}{{ $cls = "badge badge-award" }}{{ end }}
-                <span class="{{ $cls }}">
-                  {{- with $n.emoji }}<span aria-hidden="true">{{ . }}</span>{{ end -}}
-                  {{ default $n $n.text }}
-                </span>
-              {{ end }}
-              {{ if $cites }}<span class="badge badge-cite">Cited by {{ $cites }}</span>{{ end }}
-            </span>
-          {{ end }}
-        </a>
+      <li class="pub">
+        {{/* A paper with no link yet shows its title unlinked. */}}
+        {{ if .url }}
+          <a class="pub-title" href="{{ .url }}" rel="noopener" target="_blank">{{ .title }}</a>
+        {{ else }}
+          <span class="pub-title">{{ .title }}</span>
+        {{ end }}
+        {{ range .venues }}
+          <span class="pub-line">
+            <em>{{ .name }}</em>
+            {{- with .award }}, <strong class="award">{{ . }}</strong>{{ end }}
+            {{- with .id }} {{ partial "venue-ranks.html" . }}{{ end }}
+          </span>
+        {{ end }}
+        {{ if or .role $cites }}
+          <span class="pub-line">
+            {{- .role }}{{ if and .role $cites }} · {{ end }}
+            {{- with $cites }}<span class="muted">Cited by {{ . }}</span>{{ end -}}
+          </span>
+        {{ end }}
       </li>
     {{ end }}
   </ul>
@@ -63,34 +85,18 @@
 {{ with .Site.Data.experience.items }}
 <section class="section" id="experience">
   <h2>Experience</h2>
-  <ol class="timeline">
-    {{ range . }}
-      <li class="tl-item{{ if .highlight }} tl-item-mark{{ end }}">
-        <div class="tl-row">
-          {{/* Image if supplied, else an emoji, else a monogram tile. */}}
-          {{ $label := .short | default .org }}
-          <span class="tl-logo{{ if .logo }} tl-logo-img{{ end }}" title="{{ $label }}">
-            {{- if .logo }}<img src="{{ .logo | relURL }}" alt="{{ $label }}" loading="lazy">
-            {{- else if .emoji }}<span class="tl-glyph" aria-hidden="true">{{ .emoji }}</span>
-            {{- else }}<span class="tl-text">{{ $label }}</span>
-            {{- end }}
-          </span>
+  <ul class="orgs">
+    {{ range . }}{{ partial "org-row.html" . }}{{ end }}
+  </ul>
+</section>
+{{ end }}
 
-          <div class="tl-body">
-            {{ with .period }}<div class="tl-period">{{ . }}</div>{{ end }}
-            <div class="tl-title">{{ .title }}</div>
-            {{ with .org }}<div class="tl-org">{{ . }}</div>{{ end }}
-            {{ with .description }}<div class="tl-desc">{{ . }}</div>{{ end }}
-            {{ with .links }}
-              <div class="tl-links">
-                {{ range . }}<a href="{{ .url }}" rel="noopener" target="_blank">{{ .label }}</a>{{ end }}
-              </div>
-            {{ end }}
-          </div>
-        </div>
-      </li>
-    {{ end }}
-  </ol>
+{{ with .Site.Data.education.items }}
+<section class="section" id="education">
+  <h2>Education</h2>
+  <ul class="orgs">
+    {{ range . }}{{ partial "org-row.html" . }}{{ end }}
+  </ul>
 </section>
 {{ end }}
 
@@ -102,37 +108,30 @@
 {{ with $projects }}
 <section class="section" id="projects">
   <h2>Projects</h2>
-  <div class="grid">
+  <ul class="pubs">
     {{ range . }}
-      <a class="card" href="{{ .url }}" rel="noopener" target="_blank">
-        <div class="card-title">{{ .title }}{{ partial "icon.html" "link" }}</div>
-        {{ with .description }}<div class="card-desc">{{ . }}</div>{{ end }}
-      </a>
+      <li class="pub">
+        <a class="pub-title" href="{{ .url }}" rel="noopener" target="_blank">{{ .title }}</a>
+        {{ with .description }}<span class="pub-line">{{ . }}</span>{{ end }}
+      </li>
     {{ end }}
-  </div>
+  </ul>
 </section>
 {{ end }}
 
 {{ with .Site.Data.skills.categories }}
 <section class="section" id="skills">
   <h2>Skills</h2>
-  <div class="grid">
-    {{ range . }}
-      <div class="card">
-        <div class="card-title">{{ .name }}</div>
-        <div class="chips">
-          {{ range .items }}<span class="chip">{{ . }}</span>{{ end }}
-        </div>
-      </div>
-    {{ end }}
-  </div>
+  <ul class="lines">
+    {{ range . }}<li><strong>{{ .name }}:</strong> {{ delimit .items ", " }}</li>{{ end }}
+  </ul>
 </section>
 {{ end }}
 
 {{ with .Site.Data.courses.items }}
 <section class="section" id="courses">
   <h2>Courses</h2>
-  <ul class="plain">
+  <ul class="bullets">
     {{ range . }}<li>{{ . }}</li>{{ end }}
   </ul>
 </section>
@@ -143,27 +142,17 @@
   <h2>Outside of Work</h2>
   {{ with .intro }}<p>{{ . }}</p>{{ end }}
 
-  <div class="subhead">🌍 Places I've Visited</div>
+  <h3 class="subhead">🌍 Places I've Visited</h3>
   {{ with .visited }}
-    <ul class="places">
-      {{ range . }}
-        <li>
-          <span class="place-country">{{ .country }}</span>
-          {{ with .cities }}<span class="place-cities">{{ . }}</span>{{ end }}
-        </li>
-      {{ end }}
+    <ul class="lines">
+      {{ range . }}<li><strong>{{ .country }}</strong>{{ with .cities }}: {{ . }}{{ end }}</li>{{ end }}
     </ul>
   {{ end }}
 
-  <div class="subhead">📍 Places I Planned</div>
-  {{ if .planned }}
-    <ul class="places">
-      {{ range .planned }}
-        <li>
-          <span class="place-country">{{ .country }}</span>
-          {{ with .cities }}<span class="place-cities">{{ . }}</span>{{ end }}
-        </li>
-      {{ end }}
+  <h3 class="subhead">📍 Places I Planned</h3>
+  {{ with .planned }}
+    <ul class="lines">
+      {{ range . }}<li><strong>{{ .country }}</strong>{{ with .cities }}: {{ . }}{{ end }}</li>{{ end }}
     </ul>
   {{ else }}
     <p class="muted">Coming soon...</p>

@@ -5,19 +5,20 @@
 <meta name="description" content="{{ .Site.Params.siteDescription | default .Site.Title }}">
 <link rel="canonical" href="{{ .Permalink }}">
 <meta name="author" content="{{ .Site.Params.author | default .Site.Title }}">
-<meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1014" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff">
 
-{{/* Resolve the stored theme before first paint so dark mode never flashes white */}}
+{{/* The page is white, like a classic academic home page, whatever the OS
+     theme; dark mode is there for a visitor who picks it with the toggle.
+     Resolve that choice before first paint so it never flashes white. */}}
 <script>
 (function () {
+  var theme = "light";
   try {
-    var saved = localStorage.getItem("theme");
-    var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.setAttribute("data-theme", saved || (dark ? "dark" : "light"));
+    if (localStorage.getItem("theme") === "dark") theme = "dark";
   } catch (e) {
-    document.documentElement.setAttribute("data-theme", "light");
+    /* storage blocked: stay light */
   }
+  document.documentElement.setAttribute("data-theme", theme);
 })();
 </script>
 
@@ -50,6 +51,6 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap">
 <link rel="stylesheet" href="{{ "css/style.css" | relURL }}">
 <link rel="icon" href="{{ "img/favicon.svg" | relURL }}" type="image/svg+xml">

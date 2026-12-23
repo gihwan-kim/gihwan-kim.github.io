@@ -1,0 +1,36 @@
+# Venue ratings, shown in gray after a venue in News and Publications.
+# A news item points here with `venue: <key>`, and a venue line in
+# research.yaml with `id: <key>`, so each rating is written once and both
+# sections change together.
+#
+#   ranks: short labels, joined as "(SCIE · IF 2.0 · JCR Q3)"
+#   title: hover text that spells the labels out
+#
+# Checked 2026-12. When to refresh:
+#   - Journal IF and quartile come from Clarivate JCR, released every June
+#     (the June 2026 release carries the 2025 IF). Update them each June.
+#   - CORE conference ranks change only in a new ranking round; ICORE2026 is
+#     the latest (portal.core.edu.au).
+#   - KIISE grades (최우수/우수) come from KIISE's 2024 우수학술대회 list, the
+#     latest revision found. Check for a newer one now and then.
+#
+# Checked and left out on purpose:
+#   - ICTC: ranked by neither CORE nor KIISE. IGARSS: not on the KIISE list.
+#   - ECCV 2024 Workshop, MLSys 2025 Young Professionals Symposium: workshop and
+#     non-archival venues don't carry their main conference's rank.
+#   - None of these venues is on the BK21+ (NRF) conference IF list.
+
+# Machine Vision and Applications (Springer journal)
+mva:
+  ranks: ["SCIE", "IF 2.0", "JCR Q3"]
+  title: "SCIE-indexed journal · 2025 Journal Impact Factor 2.0 · Q3 in all its JCR categories (Clarivate JCR 2026)"
+
+# IEEE/CVF Winter Conference on Applications of Computer Vision
+wacv:
+  ranks: ["CORE A", "KIISE 우수"]
+  title: "CORE conference ranking A (ICORE2026) · KIISE 2024 excellent conference (우수학술대회, Korean Institute of Information Scientists and Engineers)"
+
+# IEEE International Geoscience and Remote Sensing Symposium
+igarss:
+  ranks: ["CORE C"]
+  title: "CORE conference ranking C (ICORE2026)"

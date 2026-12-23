@@ -1,0 +1,25 @@
+{{- /*
+  One Experience or Education entry: the organization's mark, then the text.
+  Takes an item from data/experience.yaml or data/education.yaml.
+
+  The mark is the logo if there is one, else the emoji, else the short name
+  set as text, so every row keeps the same left column.
+*/ -}}
+{{- $label := .short | default .org -}}
+<li class="org">
+  <div class="org-mark{{ if .logo }} org-mark-img{{ end }}"{{ with $label }} title="{{ . }}"{{ end }}>
+    {{- if .logo }}<img src="{{ .logo | relURL }}" alt="{{ $label }}" loading="lazy">
+    {{- else if .emoji }}<span class="org-glyph" aria-hidden="true">{{ .emoji }}</span>
+    {{- else }}<span class="org-short">{{ $label }}</span>
+    {{- end -}}
+  </div>
+  <div class="org-body">
+    <div class="org-title">{{ .title }}</div>
+    {{ with .org }}<div>{{ . }}</div>{{ end }}
+    {{ with .period }}<div><em>{{ . }}</em></div>{{ end }}
+    {{ with .description }}<div class="org-desc">{{ . }}</div>{{ end }}
+    {{ with .links }}
+      <div>{{ range $i, $l := . }}{{ if $i }} | {{ end }}<a href="{{ $l.url }}" rel="noopener" target="_blank">{{ $l.label }}</a>{{ end }}</div>
+    {{ end }}
+  </div>
+</li>

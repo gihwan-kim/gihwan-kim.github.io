@@ -1,25 +1,20 @@
 {{- /*
-  On the home page this is an in-page section jump bar (scroll-spied by
-  site.js). Everywhere else it degrades to plain site navigation.
+  A slim line at the top of every page: the site's other pages and the theme
+  toggle. Away from the home page it leads with the name, linking home, since
+  the header with the photo and bio is on the home page only.
 */ -}}
-{{- $items := slice -}}
-{{- if .IsHome -}}
-  {{- $items = $items | append (dict "href" "#about" "label" "About Me") -}}
-  {{- with .Site.Data.news.items }}{{ $items = $items | append (dict "href" "#news" "label" "News") }}{{ end -}}
-  {{- with .Site.Data.research.items }}{{ $items = $items | append (dict "href" "#publications" "label" "Publications") }}{{ end -}}
-  {{- with .Site.Data.experience.items }}{{ $items = $items | append (dict "href" "#experience" "label" "Experience") }}{{ end -}}
-  {{- $items = $items | append (dict "href" "#outside" "label" "Outside of Work") -}}
-{{- else -}}
-  {{- $items = $items | append (dict "href" (relURL "") "label" "About Me") -}}
-{{- end -}}
-{{- with .Site.GetPage "/posts" }}{{ $items = $items | append (dict "href" .RelPermalink "label" "Posts") }}{{ end -}}
-{{- with .Site.GetPage "/notes" }}{{ $items = $items | append (dict "href" .RelPermalink "label" "Notes") }}{{ end -}}
-
-<nav class="sectionnav" aria-label="Sections">
-  <ul>
-    {{ range $items }}
-      {{ $active := and (not (hasPrefix .href "#")) (ne .href "/") (hasPrefix $.RelPermalink .href) }}
-      <li><a href="{{ .href }}"{{ if $active }} class="is-active"{{ end }}>{{ .label }}</a></li>
+<header class="topbar">
+  {{ if not .IsHome }}
+    <a class="topbar-name" href="{{ relURL "" }}">{{ .Site.Data.profile.name | default .Site.Title }}</a>
+  {{ end }}
+  <nav class="topbar-nav" aria-label="Site">
+    {{ range slice "/posts" "/notes" }}
+      {{ with site.GetPage . }}
+        <a href="{{ .RelPermalink }}"{{ if hasPrefix $.RelPermalink .RelPermalink }} aria-current="page"{{ end }}>{{ .Title }}</a>
+      {{ end }}
     {{ end }}
-  </ul>
-</nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle dark mode">
+      {{ partial "icon.html" "sun" }}{{ partial "icon.html" "moon" }}
+    </button>
+  </nav>
+</header>

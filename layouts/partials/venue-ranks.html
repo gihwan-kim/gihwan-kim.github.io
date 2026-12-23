@@ -1,0 +1,17 @@
+{{- /*
+  A venue's rating from data/venues.yaml, set in gray after the venue it
+  describes, e.g. "(SCIE · IF 2.0 · JCR Q3)".
+  Usage: {{ partial "venue-ranks.html" "mva" }}
+
+  Renders nothing for a key with no entry, so a paper can name its venue
+  before that venue has a rating.
+*/ -}}
+{{- $key := . -}}
+{{- with site.Data.venues -}}
+  {{- with index . $key -}}
+    {{- $venue := . -}}
+    {{- with .ranks -}}
+<span class="rank"{{ with $venue.title }} title="{{ . }}"{{ end }}>({{ delimit . " · " }})</span>
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

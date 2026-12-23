@@ -4,22 +4,17 @@
     {{ partial "head.html" . }}
   </head>
   <body>
-    <div class="shell">
-      {{ partial "sidebar.html" . }}
+    <div class="page">
+      {{ partial "nav.html" . }}
 
-      <div class="col-main">
-        {{ partial "nav.html" . }}
-        <main>
-          {{ block "main" . }}{{ end }}
-        </main>
-      </div>
-    </div>
+      <main>
+        {{ block "main" . }}{{ end }}
+      </main>
 
-    <footer class="site-footer">
-      <div class="inner">
+      <footer class="site-footer">
         {{ partial "footer.html" . }}
-      </div>
-    </footer>
+      </footer>
+    </div>
 
     <script src="{{ "js/site.js" | relURL }}" defer></script>
   </body>

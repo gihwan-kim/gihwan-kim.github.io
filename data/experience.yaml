@@ -1,16 +1,14 @@
-# Each item can carry a small mark shown beside the entry, in priority order:
+# Each item shows a mark to the left of its text, in priority order:
 #   logo:  "/img/logos/cmu.png"  — an image in static/img/logos/
 #   emoji: "🎓"                  — a single glyph
-#   short: "Carnegie Mellon University" — text, drawn in the chip when there
-#          is no logo; also the logo's alt text and hover title
-# highlight: true fills the timeline marker — reserved for the current role.
+#   short: "Carnegie Mellon University" — text, set in the mark's place when
+#          there is no logo; also the logo's alt text and hover title
 items:
   - title: "Researcher"
     org: "ETRI (Electronics and Telecommunications Research Institute), Republic of Korea, Daejeon"
     period: "Jul 2026 – Current"
     short: "ETRI"
     logo: "/img/logos/etri.jpg"
-    highlight: true
 
   - title: "Visiting Scholar"
     org: "Carnegie Mellon University, Software and Societal Systems Department, USA"
